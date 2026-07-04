@@ -7,11 +7,12 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- Users Table (extends Supabase auth.users)
 CREATE TABLE profiles (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE UNIQUE,
   email VARCHAR(255) UNIQUE NOT NULL,
   full_name VARCHAR(255),
   avatar_url TEXT,
   role VARCHAR(50) DEFAULT 'student' CHECK (role IN ('student', 'recruiter', 'admin')),
+  gender VARCHAR(50) CHECK (gender IN ('male', 'female', 'other')),
   education_level VARCHAR(50),
   current_skill_level VARCHAR(50) DEFAULT 'beginner',
   target_career_role VARCHAR(255),
@@ -68,7 +69,7 @@ CREATE TABLE career_roles (
 -- Roadmaps
 CREATE TABLE roadmaps (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE UNIQUE,
   career_role_id UUID REFERENCES career_roles(id) ON DELETE SET NULL,
   title VARCHAR(255),
   description TEXT,

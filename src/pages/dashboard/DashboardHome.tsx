@@ -6,6 +6,57 @@ import {
 import { sampleJobs } from '../../data/careers';
 import { useUserContext } from '../../contexts/UserContext';
 
+const getCompanyLogo = (companyName: string) => {
+  const cleanName = companyName.toLowerCase();
+  if (cleanName.includes('google')) {
+    return (
+      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+      </svg>
+    );
+  }
+  if (cleanName.includes('microsoft')) {
+    return (
+      <svg className="w-5 h-5" viewBox="0 0 23 23" fill="none">
+        <path d="M0 0h11v11H0z" fill="#F25022"/>
+        <path d="M12 0h11v11H12z" fill="#7FBA00"/>
+        <path d="M0 12h11v11H0z" fill="#00A4EF"/>
+        <path d="M12 12h11v11H12z" fill="#FFB900"/>
+      </svg>
+    );
+  }
+  if (cleanName.includes('amazon')) {
+    return (
+      <svg className="w-6 h-6 text-[#FF9900]" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M18.6 15.6c-1.3 1.1-3.2 1.7-5.2 1.7-3.1 0-5.8-1.5-7.1-3.8-.3-.5.1-.8.6-.5 1.5.8 3.5 1.2 5.6 1.2 2 0 4.1-.5 5.6-1.5.4-.3.7.1.4.5z"/>
+        <path d="M19.9 13.5c-.2-.3-.6-.2-.8 0-.8.9-2.1 1.3-3.2 1.3-1.8 0-3.5-.9-4.3-2.4-.2-.4-.6-.2-.5.2.7 1.8 2.6 2.9 4.7 2.9 1.4 0 2.9-.6 3.9-1.7.3-.3.2-.6 0-.3z"/>
+      </svg>
+    );
+  }
+  if (cleanName.includes('flipkart')) {
+    return (
+      <span className="w-7 h-7 rounded-full bg-blue-600 text-white font-black text-[10px] flex items-center justify-center border border-blue-500 shadow-inner">
+        Fk
+      </span>
+    );
+  }
+  if (cleanName.includes('razorpay')) {
+    return (
+      <span className="w-7 h-7 rounded-full bg-indigo-650 text-white font-black text-[10px] flex items-center justify-center border border-indigo-500 shadow-inner">
+        Rp
+      </span>
+    );
+  }
+  return (
+    <div className="w-7 h-7 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 font-black text-[10px] uppercase flex items-center justify-center tracking-wider">
+      {companyName.slice(0, 2)}
+    </div>
+  );
+};
+
 const upcomingEvents = [
   { title: 'Mock Interview with Google', date: 'Today, 4:00 PM', type: 'interview' },
   { title: 'React Quiz', date: 'Tomorrow, 10:00 AM', type: 'quiz' },
@@ -49,56 +100,64 @@ export function DashboardHome() {
 
       {/* Stats Grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl p-5 border border-zinc-200 hover:border-zinc-900 transition-all duration-150 cursor-pointer stagger-item stagger-item-1">
+        <div className="bg-white rounded-xl p-5 border border-zinc-200 hover:border-indigo-500 transition-all duration-150 cursor-pointer stagger-item stagger-item-1 text-left">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-9 h-9 bg-zinc-900 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-4 h-4 text-white" />
+            <div className="w-9 h-9 bg-indigo-50 rounded-xl flex items-center justify-center border border-indigo-100/50">
+              <TrendingUp className="w-4 h-4 text-indigo-600" />
             </div>
             <span className="text-xs text-zinc-400">+12%</span>
           </div>
           <div className="text-2xl font-semibold text-zinc-900">{state.careerReadiness}%</div>
           <p className="text-sm text-zinc-500 mt-1">Career Readiness</p>
           <div className="mt-3 h-1.5 bg-zinc-100 rounded-full overflow-hidden">
-            <div className="h-full w-4/5 bg-zinc-900 rounded-full transition-all duration-500" style={{ width: `${state.careerReadiness}%` }} />
+            <div className="h-full bg-indigo-600 rounded-full transition-all duration-500" style={{ width: `${state.careerReadiness}%` }} />
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-5 border border-zinc-200 hover:border-zinc-900 transition-all duration-150 cursor-pointer stagger-item stagger-item-2">
+        <div className="bg-white rounded-xl p-5 border border-zinc-200 hover:border-purple-500 transition-all duration-150 cursor-pointer stagger-item stagger-item-2 text-left">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-9 h-9 bg-zinc-800 rounded-lg flex items-center justify-center">
-              <Zap className="w-4 h-4 text-white" />
+            <div className="w-9 h-9 bg-purple-50 rounded-xl flex items-center justify-center border border-purple-100/50">
+              <Zap className="w-4 h-4 text-purple-600" />
             </div>
             <span className="text-xs text-zinc-400">{state.totalSkills} total</span>
           </div>
           <div className="text-2xl font-semibold text-zinc-900">{state.skillsMastered}</div>
           <p className="text-sm text-zinc-500 mt-1">Skills Mastered</p>
           <div className="mt-3 h-1.5 bg-zinc-100 rounded-full overflow-hidden">
-            <div className="h-full bg-zinc-800 rounded-full transition-all duration-500" style={{ width: `${(state.skillsMastered / state.totalSkills) * 100}%` }} />
+            <div className="h-full bg-purple-600 rounded-full transition-all duration-500" style={{ width: `${(state.skillsMastered / state.totalSkills) * 100}%` }} />
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-5 border border-zinc-200 hover:border-zinc-900 transition-all duration-150 cursor-pointer stagger-item stagger-item-3">
+        <div className="bg-white rounded-xl p-5 border border-zinc-200 hover:border-emerald-500 transition-all duration-150 cursor-pointer stagger-item stagger-item-3 text-left">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-9 h-9 bg-zinc-700 rounded-lg flex items-center justify-center">
-              <Code2 className="w-4 h-4 text-white" />
+            <div className="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center border border-emerald-100/50">
+              <Code2 className="w-4 h-4 text-emerald-600" />
             </div>
-            <span className="text-xs text-zinc-400">E:{state.problemsByDifficulty.easy} M:{state.problemsByDifficulty.medium}</span>
+            <span className="text-xs text-zinc-400">E:{state.problemsByDifficulty?.easy || 0} M:{state.problemsByDifficulty?.medium || 0}</span>
           </div>
           <div className="text-2xl font-semibold text-zinc-900">{state.problemsSolved}</div>
           <p className="text-sm text-zinc-500 mt-1">Problems Solved</p>
-          <p className="text-xs text-zinc-400 mt-2">Hard: {state.problemsByDifficulty.hard}</p>
+          {state.problemsSolved === 0 ? (
+            <Link to="/dashboard/coding" className="text-xs text-indigo-650 hover:text-indigo-800 font-bold block mt-2">
+              Solve your first problem →
+            </Link>
+          ) : (
+            <p className="text-xs text-zinc-400 mt-2">Hard: {state.problemsByDifficulty?.hard || 0}</p>
+          )}
         </div>
 
-        <div className="bg-white rounded-xl p-5 border border-zinc-200 hover:border-zinc-900 transition-all duration-150 cursor-pointer stagger-item stagger-item-4">
+        <div className="bg-white rounded-xl p-5 border border-zinc-200 hover:border-amber-500 transition-all duration-150 cursor-pointer stagger-item stagger-item-4 text-left">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-9 h-9 bg-zinc-600 rounded-lg flex items-center justify-center">
-              <Trophy className="w-4 h-4 text-white" />
+            <div className="w-9 h-9 bg-amber-50 rounded-xl flex items-center justify-center border border-amber-100/50">
+              <Trophy className="w-4 h-4 text-amber-650" />
             </div>
             <span className="text-xs text-zinc-400">#{Math.max(1, 200 - Math.floor(state.xp / 100))}</span>
           </div>
           <div className="text-2xl font-semibold text-zinc-900">{state.xp.toLocaleString()}</div>
           <p className="text-sm text-zinc-500 mt-1">XP Points</p>
-          <p className="text-xs text-zinc-400 mt-2">Level {state.level}</p>
+          <div className="mt-3 h-1.5 bg-zinc-100 rounded-full overflow-hidden">
+            <div className="h-full bg-amber-600 rounded-full transition-all duration-500" style={{ width: `${(state.xp % 1000) / 10}%` }} />
+          </div>
         </div>
       </div>
 
@@ -106,90 +165,129 @@ export function DashboardHome() {
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Left Column - 2/3 */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Today's Tasks */}
-          <div className="bg-white rounded-xl border border-zinc-200 stagger-item stagger-item-5">
-            <div className="p-5 border-b border-zinc-100">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-zinc-400" />
-                  <h2 className="text-base font-medium text-zinc-900">Today's Tasks</h2>
+          {/* Action Center - Unified Tasks & Weekly metrics */}
+          <div className="bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600 p-[1.5px] rounded-2xl shadow-[0_8px_30px_rgba(79,70,229,0.15)] hover:shadow-[0_8px_30px_rgba(79,70,229,0.25)] transition-all duration-300 stagger-item stagger-item-5">
+            <div className="bg-white rounded-[14.5px] p-6 space-y-6 text-left">
+              {/* Header */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 pb-5">
+                <div>
+                  <h2 className="text-lg font-black text-zinc-900 tracking-tight flex items-center gap-2">
+                    <Target className="w-5 h-5 text-indigo-600" />
+                    Student Action Center
+                  </h2>
+                  <p className="text-xs text-zinc-500 mt-0.5">Custom daily milestones & weekly sprint metrics</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-zinc-500">{state.tasks.filter(t => t.completed).length}/{state.tasks.length}</span>
-                  <div className="w-16 h-1.5 bg-zinc-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-zinc-900 rounded-full transition-all duration-500 progress-smooth" style={{ width: `${(state.tasks.filter(t => t.completed).length / state.tasks.length) * 100}%` }} />
+                
+                {/* Onboarding Empty state check / Progress summary */}
+                {state.tasks.length === 0 ? (
+                  <Link
+                    to="/role-selection"
+                    className="inline-flex items-center justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-all duration-200"
+                  >
+                    Set up your first career goal to get customized tasks!
+                  </Link>
+                ) : (
+                  <div className="flex items-center gap-3 bg-zinc-50 px-4 py-2 rounded-xl border border-zinc-150">
+                    <span className="text-xs font-bold text-zinc-600">
+                      Today's Tasks: {state.tasks.filter(t => t.completed).length}/{state.tasks.length}
+                    </span>
+                    <div className="w-20 h-2 bg-zinc-200 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-indigo-600 rounded-full transition-all duration-500"
+                        style={{ width: `${(state.tasks.filter(t => t.completed).length / state.tasks.length) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Action content split layout */}
+              <div className="grid md:grid-cols-5 gap-6 items-start">
+                {/* Left part: Today's Tasks list (3/5 cols) */}
+                <div className="md:col-span-3 space-y-3">
+                  <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest">Today's Checklist</h3>
+                  
+                  {state.tasks.length === 0 ? (
+                    /* Onboarding call-to-action */
+                    <div className="bg-zinc-50 border border-dashed border-zinc-200 rounded-xl p-6 text-center space-y-4">
+                      <p className="text-xs text-zinc-500 font-semibold">No active checklist. Set up a target career goal to generate practice tasks.</p>
+                      <Link
+                        to="/role-selection"
+                        className="inline-flex items-center gap-1.5 text-xs text-indigo-600 hover:text-indigo-800 font-bold"
+                      >
+                        Set up goal <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {state.tasks.map((task, index) => (
+                        <div
+                          key={task.id}
+                          onClick={() => handleTaskClick(task.id, task.title, task.type)}
+                          className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
+                            task.completed
+                              ? 'bg-zinc-50/50 border-zinc-150'
+                              : 'bg-white border-zinc-200 hover:border-indigo-500 shadow-xs'
+                          }`}
+                        >
+                          <div
+                            className={`w-5 h-5 rounded border flex items-center justify-center transition-all duration-150 ${
+                              task.completed
+                                ? 'bg-indigo-600 border-indigo-600'
+                                : 'border-zinc-300 hover:border-indigo-600'
+                            }`}
+                          >
+                            {task.completed && (
+                              <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3.5} d="M5 13l4 4L19 7" />
+                              </svg>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className={`text-xs font-bold truncate ${task.completed ? 'text-zinc-400 line-through' : 'text-zinc-800'}`}>
+                              {task.title}
+                            </p>
+                            <p className="text-[10px] text-zinc-400 font-medium">{task.time}</p>
+                          </div>
+                          <span className="text-[9px] font-black text-indigo-600 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-full capitalize">
+                            {task.type}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Right part: Weekly Sprint metrics (2/5 cols) */}
+                <div className="md:col-span-2 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest">Weekly Sprint</h3>
+                    <span className="text-[9px] bg-indigo-50 text-indigo-750 font-black px-2 py-0.5 rounded-full border border-indigo-100">
+                      Sprint Target
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    {Object.entries(state.weeklyProgress).map(([key, value]) => (
+                      <div key={key} className="bg-zinc-50 border border-zinc-150 rounded-xl p-3 text-center space-y-1.5 relative overflow-hidden">
+                        <div className="absolute top-0 left-0 w-1.5 h-full bg-indigo-500" />
+                        <p className="text-[10px] font-black text-zinc-400 uppercase tracking-wider truncate">{value.label}</p>
+                        <div className="flex items-baseline justify-center gap-1">
+                          <span className="text-lg font-black text-zinc-900">{value.current}</span>
+                          <span className="text-[10px] text-zinc-400 font-bold">/ {value.target}</span>
+                        </div>
+                        {/* Little horizontal progress bar */}
+                        <div className="h-1 bg-zinc-200 rounded-full overflow-hidden w-full">
+                          <div
+                            className="h-full bg-indigo-600 rounded-full transition-all duration-300"
+                            style={{ width: `${Math.min((value.current / value.target) * 100, 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
-            </div>
-            <div className="p-4 space-y-2">
-              {state.tasks.map((task, index) => (
-                <div
-                  key={task.id}
-                  onClick={() => handleTaskClick(task.id, task.title, task.type)}
-                  className={`flex items-center gap-3 p-3 rounded-lg transition-all cursor-pointer ${
-                    task.completed ? 'bg-zinc-50' : 'hover:bg-zinc-50'
-                  } stagger-item stagger-item-${Math.min(index + 1, 8)}`}
-                >
-                  <div
-                    className={`w-5 h-5 rounded border flex items-center justify-center transition-all duration-150 ${
-                      task.completed
-                        ? 'bg-zinc-900 border-zinc-900'
-                        : 'border-zinc-300 hover:border-zinc-900'
-                    }`}
-                  >
-                    {task.completed && (
-                      <svg className="w-3 h-3 text-white success-tick" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <p className={`text-sm transition-all duration-150 ${task.completed ? 'text-zinc-400 line-through' : 'text-zinc-900'}`}>
-                      {task.title}
-                    </p>
-                    <p className="text-xs text-zinc-400">{task.time}</p>
-                  </div>
-                  <span className="text-xs text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded capitalize">
-                    {task.type}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Weekly Progress */}
-          <div className="bg-white rounded-xl border border-zinc-200 p-5 stagger-item stagger-item-6">
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-base font-medium text-zinc-900">Weekly Progress</h2>
-              <span className="text-sm text-zinc-400">4 days remaining</span>
-            </div>
-            <div className="grid sm:grid-cols-4 gap-4">
-              {Object.entries(state.weeklyProgress).map(([key, value]) => (
-                <div key={key} className="text-center">
-                  <div className="relative w-16 h-16 mx-auto mb-2">
-                    <svg className="w-full h-full transform -rotate-90">
-                      <circle cx="32" cy="32" r="28" stroke="#e4e4e7" strokeWidth="6" fill="none" />
-                      <circle
-                        cx="32"
-                        cy="32"
-                        r="28"
-                        stroke="#18181b"
-                        strokeWidth="6"
-                        fill="none"
-                        strokeDasharray={`${Math.min((value.current / value.target) * 176, 176)} 176`}
-                        strokeLinecap="round"
-                        className="transition-all duration-500"
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-base font-medium text-zinc-900">{value.current}</span>
-                    </div>
-                  </div>
-                  <p className="text-xs font-medium text-zinc-700 capitalize">{value.label}</p>
-                  <p className="text-xs text-zinc-400">of {value.target}</p>
-                </div>
-              ))}
             </div>
           </div>
 
@@ -211,33 +309,33 @@ export function DashboardHome() {
                 const isApplied = applications.some(a => a.jobId === job.id);
                 return (
                   <div key={job.id} className="flex items-center gap-3 p-3 rounded-lg hover:bg-zinc-50 transition-colors cursor-pointer group">
-                    <div className="w-10 h-10 bg-zinc-100 rounded-lg flex items-center justify-center text-sm font-medium text-zinc-600 border border-zinc-200 group-hover:border-zinc-900 transition-colors duration-150">
-                      {job.company[0]}
+                    <div className="w-10 h-10 bg-indigo-50/50 rounded-xl flex items-center justify-center border border-indigo-100 group-hover:border-indigo-400 transition-colors duration-150 flex-shrink-0">
+                      {getCompanyLogo(job.company)}
                     </div>
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 text-left">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-medium text-zinc-900 truncate">{job.title}</h3>
-                        <span className="text-xs text-zinc-500 bg-zinc-100 px-1.5 py-0.5 rounded whitespace-nowrap">{job.match}%</span>
+                        <h3 className="text-sm font-bold text-zinc-900 truncate">{job.title}</h3>
+                        <span className="text-[10px] font-black text-indigo-600 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-full whitespace-nowrap">{job.match}% match</span>
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-zinc-500 mt-0.5">
+                      <div className="flex items-center gap-3 text-[11px] text-zinc-500 mt-1 font-semibold">
                         <span className="flex items-center gap-1">
-                          <Building className="w-3 h-3" />
+                          <Building className="w-3.5 h-3.5 text-zinc-400" />
                           {job.company}
                         </span>
                         <span className="flex items-center gap-1">
-                          <MapPin className="w-3 h-3" />
+                          <MapPin className="w-3.5 h-3.5 text-zinc-400" />
                           {job.location}
                         </span>
                         <span className="flex items-center gap-1">
-                          <IndianRupee className="w-3 h-3" />
+                          <IndianRupee className="w-3.5 h-3.5 text-zinc-400" />
                           {job.salary}
                         </span>
                       </div>
                     </div>
-                    <button className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-all duration-150 btn-press ${
+                    <button className={`px-4 py-2 text-xs font-black rounded-xl transition-all duration-150 shadow-xs border ${
                       isApplied
-                        ? 'bg-green-100 text-green-700 border border-green-200'
-                        : 'bg-zinc-900 text-white hover:bg-zinc-800'
+                        ? 'bg-green-50 text-green-700 border-green-200'
+                        : 'bg-indigo-600 text-white border-transparent hover:bg-indigo-700'
                     }`}>
                       {isApplied ? 'Applied' : 'Apply'}
                     </button>

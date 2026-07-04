@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X, ChevronDown, Zap } from 'lucide-react';
+import { useUserContext } from '../../contexts/UserContext';
 
 const navigation = [
   { name: 'Product', href: '#', hasDropdown: true, items: ['Features', 'Pricing', 'Roadmap'] },
@@ -11,11 +12,14 @@ const navigation = [
 ];
 
 export function Header() {
+  const { state } = useUserContext();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
 
+  const dashboardUrl = state.role === 'admin' ? '/admin' : state.role === 'recruiter' ? '/recruiter' : '/dashboard';
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-zinc-200">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-zinc-200 transition-colors">
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
@@ -39,7 +43,7 @@ export function Header() {
               >
                 <Link
                   to={item.href}
-                  className="flex items-center gap-1 text-sm font-medium text-zinc-600 hover:text-zinc-900 transition-colors"
+                  className="flex items-center gap-1 text-sm font-semibold text-zinc-600 hover:text-zinc-900 transition-colors"
                 >
                   {item.name}
                   {item.hasDropdown && <ChevronDown className="w-4 h-4" />}
@@ -50,7 +54,7 @@ export function Header() {
                       <Link
                         key={subItem}
                         to={`/${subItem.toLowerCase().replace(' ', '-')}`}
-                        className="block px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 transition-colors"
+                        className="block px-4 py-2 text-sm text-zinc-650 hover:bg-zinc-50 hover:text-zinc-900 transition-colors"
                       >
                         {subItem}
                       </Link>
@@ -63,28 +67,41 @@ export function Header() {
 
           {/* CTA Buttons */}
           <div className="hidden lg:flex lg:items-center lg:gap-4">
-            <Link
-              to="/dashboard"
-              className="text-sm font-medium text-zinc-600 hover:text-zinc-900 transition-colors"
-            >
-              Sign in
-            </Link>
-            <Link
-              to="/dashboard"
-              className="inline-flex items-center justify-center px-4 py-2 bg-zinc-900 text-white text-sm font-medium rounded-lg hover:bg-zinc-800 transition-colors shadow-sm"
-            >
-              Get Started Free
-            </Link>
+            {state.isAuthenticated ? (
+              <Link
+                to={dashboardUrl}
+                className="inline-flex items-center justify-center px-4 py-2 bg-zinc-900 text-white text-sm font-semibold rounded-lg hover:bg-zinc-800 transition-colors shadow-sm"
+              >
+                Go to Dashboard
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="text-sm font-semibold text-zinc-600 hover:text-zinc-900 transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/role-selection"
+                  className="inline-flex items-center justify-center px-4 py-2 bg-zinc-900 text-white text-sm font-semibold rounded-lg hover:bg-zinc-800 transition-colors shadow-sm"
+                >
+                  Get Started Free
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
-          <button
-            type="button"
-            className="lg:hidden p-2 text-zinc-600"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          <div className="flex lg:hidden items-center gap-2">
+            <button
+              type="button"
+              className="p-2 text-zinc-600"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Menu */}
@@ -95,27 +112,39 @@ export function Header() {
                 <Link
                   key={item.name}
                   to={item.href}
-                  className="px-4 py-2 text-sm font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50 rounded-lg transition-colors"
+                  className="px-4 py-2 text-sm font-semibold text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50 rounded-lg transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   {item.name}
                 </Link>
               ))}
               <div className="border-t border-zinc-200 mt-4 pt-4 space-y-2">
-                <Link
-                  to="/dashboard"
-                  className="block px-4 py-2 text-sm font-medium text-zinc-600 hover:text-zinc-900 rounded-lg"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Sign in
-                </Link>
-                <Link
-                  to="/dashboard"
-                  className="block px-4 py-2 text-sm font-medium text-white bg-zinc-900 hover:bg-zinc-800 rounded-lg text-center transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Get Started Free
-                </Link>
+                {state.isAuthenticated ? (
+                  <Link
+                    to={dashboardUrl}
+                    className="block px-4 py-2 text-sm font-bold text-white bg-zinc-900 hover:bg-zinc-800 rounded-lg text-center transition-colors"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Go to Dashboard
+                  </Link>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      className="block px-4 py-2 text-sm font-semibold text-zinc-600 hover:text-zinc-900 rounded-lg"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Sign in
+                    </Link>
+                    <Link
+                      to="/signup"
+                      className="block px-4 py-2 text-sm font-bold text-white bg-zinc-900 hover:bg-zinc-800 rounded-lg text-center transition-colors"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Get Started Free
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </div>

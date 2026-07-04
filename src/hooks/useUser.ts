@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { allRoles } from '../data/allRoles';
 
 interface Task {
   id: string;
@@ -34,6 +35,19 @@ interface UserState {
   notifications: Notification[];
   achievements: Achievement[];
   skills: UserSkill[];
+  isAuthenticated: boolean;
+  role: 'student' | 'recruiter' | 'admin';
+  userEmail: string;
+  userName: string;
+  solvedDsaSlugs: string[];
+  isOnboarded: boolean;
+  firstName: string;
+  lastName: string;
+  authMethod: string;
+  studyMonths: number;
+  dailyHours: number;
+  onboardingPath: 'fresh' | 'existing' | null;
+  gender?: 'male' | 'female' | 'other';
 }
 
 interface Notification {
@@ -66,62 +80,85 @@ interface UserSkill {
 const STORAGE_KEY = 'talentsphere_user_state';
 
 const defaultState: UserState = {
-  name: 'Rahul',
-  careerGoal: 'Full Stack Developer',
-  streak: 7,
-  xp: 2450,
-  level: 12,
-  careerReadiness: 82,
-  skillsMastered: 18,
-  totalSkills: 24,
-  problemsSolved: 89,
-  problemsByDifficulty: { easy: 45, medium: 32, hard: 12 },
+  name: '',
+  careerGoal: 'AI Engineer',
+  streak: 0,
+  xp: 0,
+  gender: undefined,
+  isAuthenticated: false,
+  role: 'student',
+  userEmail: '',
+  userName: '',
+  level: 1,
+  careerReadiness: 0,
+  skillsMastered: 0,
+  totalSkills: 10,
+  isOnboarded: false, // forces onboarding on load
+  firstName: '',
+  lastName: '',
+  authMethod: '',
+  studyMonths: 0,
+  dailyHours: 0,
+  onboardingPath: null,
+  problemsSolved: 0,
+  solvedDsaSlugs: [],
+  problemsByDifficulty: { easy: 0, medium: 0, hard: 0 },
   weeklyProgress: {
-    coding: { current: 45, target: 50 },
-    learning: { current: 12, target: 15 },
-    projects: { current: 2, target: 3 },
-    interviews: { current: 1, target: 2 },
+    coding: { current: 0, target: 50 },
+    learning: { current: 0, target: 15 },
+    projects: { current: 0, target: 3 },
+    interviews: { current: 0, target: 2 },
   },
-  tasks: [
-    { id: '1', title: 'Complete React Hooks lesson', type: 'learning', time: '30 min', completed: true },
-    { id: '2', title: 'Solve 2 DSA problems', type: 'coding', time: '45 min', completed: true },
-    { id: '3', title: 'Update resume skills section', type: 'resume', time: '15 min', completed: false },
-    { id: '4', title: 'Practice mock interview', type: 'interview', time: '30 min', completed: false },
-    { id: '5', title: 'Work on E-commerce project', type: 'project', time: '60 min', completed: false },
-    { id: '6', title: 'Watch System Design video', type: 'video', time: '20 min', completed: false },
-  ],
-  notifications: [
-    { id: '1', type: 'learning', title: 'New React course available', desc: 'Advanced Hooks patterns unlocked', time: '5 min ago', read: false },
-    { id: '2', type: 'coding', title: 'Daily coding goal completed!', desc: 'You solved 5 problems today', time: '1 hour ago', read: false },
-    { id: '3', type: 'job', title: 'New job match: React Developer at Flipkart', desc: '92% match with your skills', time: '2 hours ago', read: false },
-    { id: '4', type: 'interview', title: 'Mock interview scheduled', desc: 'Google Technical Interview in 2 days', time: '3 hours ago', read: true },
-    { id: '5', type: 'achievement', title: 'Badge earned: Code Master', desc: 'Solved 100 coding problems', time: '1 day ago', read: true },
-    { id: '6', type: 'streak', title: '7 day streak achieved!', desc: 'Keep the momentum going', time: '1 day ago', read: true },
-  ],
+  tasks: [],
+  notifications: [],
   achievements: [
-    { id: '1', icon: 'Trophy', title: 'Problem Solver', desc: 'Solved 50 problems', xp: 500, earned: true, earnedAt: '2024-01-15' },
-    { id: '2', icon: 'Flame', title: 'On Fire!', desc: '7 day streak', xp: 200, earned: true, earnedAt: '2024-01-20' },
-    { id: '3', icon: 'Star', title: 'First Project', desc: 'Completed 1st project', xp: 300, earned: true, earnedAt: '2024-01-10' },
+    { id: '1', icon: 'Trophy', title: 'Problem Solver', desc: 'Solved 50 problems', xp: 500, earned: false },
+    { id: '2', icon: 'Flame', title: 'On Fire!', desc: '7 day streak', xp: 200, earned: false },
+    { id: '3', icon: 'Star', title: 'First Project', desc: 'Completed 1st project', xp: 300, earned: false },
     { id: '4', icon: 'Award', title: 'Quiz Champion', desc: 'Score 100% in 5 quizzes', xp: 350, earned: false },
     { id: '5', icon: 'Code2', title: 'Code Ninja', desc: 'Solve 100 coding problems', xp: 1000, earned: false },
   ],
-  skills: [
-    { id: 'python', name: 'Python', category: 'Programming', mastery: 85, demand: 'very_high' },
-    { id: 'javascript', name: 'JavaScript', category: 'Programming', mastery: 78, demand: 'very_high' },
-    { id: 'react', name: 'React', category: 'Frontend', mastery: 72, demand: 'high' },
-    { id: 'nodejs', name: 'Node.js', category: 'Backend', mastery: 65, demand: 'high' },
-    { id: 'sql', name: 'SQL', category: 'Database', mastery: 80, demand: 'very_high' },
-    { id: 'git', name: 'Git', category: 'Tools', mastery: 70, demand: 'high' },
-    { id: 'docker', name: 'Docker', category: 'DevOps', mastery: 45, demand: 'high' },
-    { id: 'aws', name: 'AWS', category: 'Cloud', mastery: 30, demand: 'very_high' },
-    { id: 'tensorflow', name: 'TensorFlow', category: 'ML', mastery: 55, demand: 'high' },
-    { id: 'typescript', name: 'TypeScript', category: 'Programming', mastery: 60, demand: 'very_high' },
-    { id: 'mongodb', name: 'MongoDB', category: 'Database', mastery: 50, demand: 'medium' },
-    { id: 'linux', name: 'Linux', category: 'OS', mastery: 40, demand: 'high' },
-    { id: 'kubernetes', name: 'Kubernetes', category: 'DevOps', mastery: 25, demand: 'very_high' },
-    { id: 'java', name: 'Java', category: 'Programming', mastery: 68, demand: 'very_high' },
-    { id: 'nextjs', name: 'Next.js', category: 'Frontend', mastery: 55, demand: 'high' },
-  ],
+  skills: [],
+};
+
+const getInitialStateForGoal = (goalName: string) => {
+  const goalClean = goalName.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const matchedRole = allRoles.find(r => r.title.toLowerCase().replace(/[^a-z0-9]+/g, '') === goalClean) || allRoles[0];
+
+  const skills = (matchedRole.techStack || []).map(ts => ({
+    id: ts.name.toLowerCase().replace(/[^a-z0-9]+/g, ''),
+    name: ts.name,
+    category: 'Core Technologies',
+    mastery: 0,
+    demand: 'high' as const
+  }));
+
+  const tasks = [
+    { id: 't-1', title: `Setup local environment & workspace for ${matchedRole.title}`, type: 'learning' as const, time: 'Day 1 - 09:00 AM', completed: false },
+    { id: 't-2', title: `Learn ${matchedRole.techStack[0]?.name || 'Python'} syntax basics & setup compiler`, type: 'learning' as const, time: 'Day 1 - 11:30 AM', completed: false },
+    { id: 't-3', title: `Solve first beginner coding challenge on playground`, type: 'coding' as const, time: 'Day 1 - 02:00 PM', completed: false },
+    { id: 't-4', title: `Review portfolio project: "${matchedRole.projects[0] || 'Starter Project'}" details`, type: 'project' as const, time: 'Day 2 - 10:00 AM', completed: false },
+    { id: 't-5', title: `Practice socratic Q&A for first learning milestones`, type: 'interview' as const, time: 'Day 2 - 04:00 PM', completed: false }
+  ];
+
+  return {
+    skills,
+    tasks,
+    totalSkills: skills.length || 10,
+    skillsMastered: 0,
+    careerReadiness: 0,
+    xp: 0,
+    level: 1,
+    problemsSolved: 0,
+    problemsByDifficulty: { easy: 0, medium: 0, hard: 0 },
+    solvedDsaSlugs: [],
+    weeklyProgress: {
+      coding: { current: 0, target: 50 },
+      learning: { current: 0, target: 15 },
+      projects: { current: 0, target: 3 },
+      interviews: { current: 0, target: 2 }
+    }
+  };
 };
 
 export function useUser() {
@@ -484,6 +521,130 @@ export function useUser() {
     });
   }, []);
 
+  const toggleDsaProblem = useCallback((slug: string, difficulty: 'easy' | 'medium' | 'hard') => {
+    setState(prev => {
+      const solvedSlugs = prev.solvedDsaSlugs || [];
+      const isSolved = solvedSlugs.includes(slug);
+      let newSolvedSlugs;
+      let xpChange = 0;
+      let problemDiff = 0;
+      let diffKey = difficulty;
+
+      if (isSolved) {
+        newSolvedSlugs = solvedSlugs.filter(s => s !== slug);
+        xpChange = -50;
+        problemDiff = -1;
+      } else {
+        newSolvedSlugs = [...solvedSlugs, slug];
+        xpChange = 50;
+        problemDiff = 1;
+      }
+
+      const newProblemsSolved = Math.max(0, prev.problemsSolved + problemDiff);
+      const prevDiffCount = prev.problemsByDifficulty[diffKey] || 0;
+      const newProblemsByDifficulty = {
+        ...prev.problemsByDifficulty,
+        [diffKey]: Math.max(0, prevDiffCount + problemDiff)
+      };
+
+      const newReadiness = Math.min(100, Math.max(0, prev.careerReadiness + (problemDiff > 0 ? 1 : -1)));
+
+      return {
+        ...prev,
+        solvedDsaSlugs: newSolvedSlugs,
+        problemsSolved: newProblemsSolved,
+        problemsByDifficulty: newProblemsByDifficulty,
+        xp: Math.max(0, prev.xp + xpChange),
+        careerReadiness: newReadiness
+      };
+    });
+  }, []);
+
+  const updateCareerGoal = useCallback((newGoal: string) => {
+    setState(prev => {
+      const initialGoalData = getInitialStateForGoal(newGoal);
+      return {
+        ...prev,
+        careerGoal: newGoal,
+        ...initialGoalData
+      };
+    });
+  }, []);
+
+  const completeOnboarding = useCallback((careerGoal: string, onboardingPath: 'fresh' | 'existing', studyMonths: number, dailyHours: number, gender: 'male' | 'female' | 'other' = 'male') => {
+    setState(prev => {
+      const initialGoalData = getInitialStateForGoal(careerGoal);
+      return {
+        ...prev,
+        careerGoal,
+        onboardingPath,
+        studyMonths,
+        dailyHours,
+        gender,
+        isOnboarded: true,
+        name: `${prev.firstName} ${prev.lastName}`.trim() || prev.name,
+        userName: `${prev.firstName} ${prev.lastName}`.trim() || prev.userName,
+        ...initialGoalData
+      };
+    });
+  }, []);
+
+  const loginUser = useCallback((email: string, role: 'student' | 'recruiter' | 'admin') => {
+    setState(prev => ({
+      ...prev,
+      isAuthenticated: true,
+      role,
+      userEmail: email,
+      name: role === 'student' ? 'Rahul' : role === 'recruiter' ? 'Recruiter HR' : 'Admin User',
+      userName: role === 'student' ? 'Rahul' : role === 'recruiter' ? 'Recruiter HR' : 'Admin User',
+    }));
+  }, []);
+
+  const signupUser = useCallback((email: string, firstName: string, lastName: string, authMethod: string, role: 'student' | 'recruiter' | 'admin') => {
+    setState(prev => ({
+      ...prev,
+      isAuthenticated: true,
+      role,
+      userEmail: email,
+      name: `${firstName} ${lastName}`.trim(),
+      userName: `${firstName} ${lastName}`.trim(),
+      firstName,
+      lastName,
+      authMethod,
+      isOnboarded: role === 'student' ? false : true,
+    }));
+  }, []);
+
+  const logoutUser = useCallback(() => {
+    setState(prev => ({
+      ...prev,
+      isAuthenticated: false,
+      userEmail: '',
+    }));
+  }, []);
+
+  const resetStateToRole = useCallback((role: 'student' | 'recruiter' | 'admin') => {
+    localStorage.removeItem('talentsphere_interview_results');
+    localStorage.removeItem('talentsphere_applications');
+    const initialGoalData = getInitialStateForGoal('AI Engineer');
+    setState({
+      ...defaultState,
+      isAuthenticated: true,
+      role,
+      name: role === 'student' ? 'Rahul' : role === 'recruiter' ? 'Recruiter HR' : 'Admin User',
+      userName: role === 'student' ? 'Rahul' : role === 'recruiter' ? 'Recruiter HR' : 'Admin User',
+      isOnboarded: role === 'student' ? false : true,
+      ...initialGoalData
+    });
+  }, []);
+
+  const updateUserRole = useCallback((role: 'student' | 'recruiter' | 'admin') => {
+    setState(prev => ({
+      ...prev,
+      role,
+    }));
+  }, []);
+
   return {
     state,
     completeTask,
@@ -497,6 +658,14 @@ export function useUser() {
     addNotification,
     resetDailyTasks,
     completeInterview,
+    updateCareerGoal,
+    loginUser,
+    signupUser,
+    logoutUser,
+    resetStateToRole,
+    updateUserRole,
+    toggleDsaProblem,
+    completeOnboarding,
   };
 }
 

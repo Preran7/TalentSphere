@@ -17,7 +17,15 @@ interface UserContextType {
   applyToJob: (jobId: number, jobTitle: string, company: string) => void;
   applications: Application[];
   startInterview: (company: string, role: string) => string;
- interviews: MockInterview[];
+  interviews: MockInterview[];
+  updateCareerGoal: (newGoal: string) => void;
+  loginUser: (email: string, role: 'student' | 'recruiter' | 'admin') => void;
+  signupUser: (email: string, firstName: string, lastName: string, authMethod: string, role: 'student' | 'recruiter' | 'admin') => void;
+  logoutUser: () => void;
+  updateUserRole: (role: 'student' | 'recruiter' | 'admin') => void;
+  resetStateToRole: (role: 'student' | 'recruiter' | 'admin') => void;
+  toggleDsaProblem: (slug: string, difficulty: 'easy' | 'medium' | 'hard') => void;
+  completeOnboarding: (careerGoal: string, onboardingPath: 'fresh' | 'existing', studyMonths: number, dailyHours: number, gender: 'male' | 'female' | 'other') => void;
 }
 
 interface Application {
@@ -76,8 +84,12 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   // Applications state stored locally
   const getApplications = useCallback((): Application[] => {
-    const stored = localStorage.getItem('talentsphere_applications');
-    return stored ? JSON.parse(stored) : [];
+    try {
+      const stored = localStorage.getItem('talentsphere_applications');
+      return stored ? JSON.parse(stored) : [];
+    } catch (e) {
+      return [];
+    }
   }, []);
 
   const setApplications = useCallback((apps: Application[]) => {
@@ -103,8 +115,12 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   // Interviews state
   const getInterviews = useCallback((): MockInterview[] => {
-    const stored = localStorage.getItem('talentsphere_interviews');
-    return stored ? JSON.parse(stored) : [];
+    try {
+      const stored = localStorage.getItem('talentsphere_interviews');
+      return stored ? JSON.parse(stored) : [];
+    } catch (e) {
+      return [];
+    }
   }, []);
 
   const setInterviews = useCallback((interviews: MockInterview[]) => {
@@ -147,6 +163,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     applications,
     startInterview,
     interviews,
+    updateCareerGoal: userHook.updateCareerGoal,
+    loginUser: userHook.loginUser,
+    signupUser: userHook.signupUser,
+    logoutUser: userHook.logoutUser,
+    updateUserRole: userHook.updateUserRole,
+    resetStateToRole: userHook.resetStateToRole,
+    toggleDsaProblem: userHook.toggleDsaProblem,
+    completeOnboarding: userHook.completeOnboarding,
   };
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>;

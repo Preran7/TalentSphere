@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { LandingPage } from './pages/LandingPage';
 import { AboutPage } from './pages/AboutPage';
 import { FeaturesPage } from './pages/FeaturesPage';
@@ -26,17 +26,83 @@ import { JobPortal } from './pages/dashboard/JobPortal';
 import { Community } from './pages/dashboard/Community';
 import { Notifications } from './pages/dashboard/Notifications';
 import { Settings } from './pages/dashboard/Settings';
+import { WeeklyReview } from './pages/dashboard/WeeklyReview';
+import { Leaderboard } from './pages/dashboard/Leaderboard';
 import { UserProvider } from './contexts/UserContext';
 import { ToastContainer } from './components/ui/Toast';
 import { useUserContext } from './contexts/UserContext';
 
+// Auth page imports
+import { LoginPage } from './pages/auth/LoginPage';
+import { SignUpPage } from './pages/auth/SignUpPage';
+import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
+import { RoleSelectionPage } from './pages/auth/RoleSelectionPage';
+
+// Dashboards imports
+import { RecruiterDashboard } from './pages/dashboard/RecruiterDashboard';
+import { AdminDashboard } from './pages/dashboard/AdminDashboard';
+
+import { OnboardingWizard } from './pages/auth/OnboardingWizard';
+
+// Route Protection Wrapper
+function ProtectedRoute({ children, allowedRole }: { children: React.ReactNode; allowedRole: 'student' | 'recruiter' | 'admin' }) {
+  const { state } = useUserContext();
+
+  if (!state.isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (state.role !== allowedRole) {
+    if (state.role === 'student') return <Navigate to="/dashboard" replace />;
+    if (state.role === 'recruiter') return <Navigate to="/recruiter" replace />;
+    if (state.role === 'admin') return <Navigate to="/admin" replace />;
+  }
+
+  return <>{children}</>;
+}
+
 function DashboardWrapper() {
-  const { toasts, removeToast } = useUserContext();
+  const { state, toasts, removeToast } = useUserContext();
+
+  if (!state.isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (state.role !== 'student') {
+    if (state.role === 'recruiter') return <Navigate to="/recruiter" replace />;
+    if (state.role === 'admin') return <Navigate to="/admin" replace />;
+  }
+
+  // Onboarding guard: Force student to complete onboarding
+  if (!state.isOnboarded) {
+    return <Navigate to="/onboarding" replace />;
+  }
+
   return (
     <>
       <DashboardLayout />
       <ToastContainer toasts={toasts} removeToast={removeToast} />
     </>
+  );
+}
+
+function RecruiterWrapper() {
+  const { toasts, removeToast } = useUserContext();
+  return (
+    <ProtectedRoute allowedRole="recruiter">
+      <RecruiterDashboard />
+      <ToastContainer toasts={toasts} removeToast={removeToast} />
+    </ProtectedRoute>
+  );
+}
+
+function AdminWrapper() {
+  const { toasts, removeToast } = useUserContext();
+  return (
+    <ProtectedRoute allowedRole="admin">
+      <AdminDashboard />
+      <ToastContainer toasts={toasts} removeToast={removeToast} />
+    </ProtectedRoute>
   );
 }
 
@@ -53,13 +119,24 @@ function App() {
         <Route path="/success-stories" element={<SuccessStoriesPage />} />
         <Route path="/contact" element={<ContactPage />} />
 
+        {/* Auth Routes */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignUpPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/role-selection" element={<RoleSelectionPage />} />
+        <Route path="/onboarding" element={<ProtectedRoute allowedRole="student"><OnboardingWizard /></ProtectedRoute>} />
+
+        {/* Recruiter and Admin Dashboards */}
+        <Route path="/recruiter" element={<RecruiterWrapper />} />
+        <Route path="/admin" element={<AdminWrapper />} />
+
         {/* Career Discovery Routes */}
         <Route path="/careers" element={<CareerDomainsPage />} />
         <Route path="/careers/:domainSlug" element={<CareerRoleListPage />} />
         <Route path="/careers/:domainSlug/:roleId" element={<CareerRoleDetailPage />} />
 
         {/* Roadmap Generator */}
-        <Route path="/roadmap-generator" element={<RoadmapGeneratorPage />} />
+        <Route path="/roadmap" element={<RoadmapGeneratorPage />} />
 
         {/* Projects Public Routes */}
         <Route path="/projects" element={<ProjectsBrowsePage />} />
@@ -72,7 +149,7 @@ function App() {
         <Route path="/portfolio" element={<PortfolioBuilderPage />} />
         <Route path="/portfolio/:username" element={<PortfolioBuilderPage />} />
 
-        {/* Dashboard Routes */}
+        {/* Student Dashboard Routes */}
         <Route path="/dashboard" element={<DashboardWrapper />}>
           <Route index element={<DashboardHome />} />
           <Route path="roadmap" element={<CareerRoadmap />} />
@@ -88,8 +165,10 @@ function App() {
           <Route path="community" element={<Community />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="review" element={<WeeklyReview />} />
           <Route path="certificates" element={<CertificatesPage />} />
           <Route path="reports" element={<ReportsPage />} />
+          <Route path="leaderboard" element={<Leaderboard />} />
         </Route>
       </Routes>
     </UserProvider>
