@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Header } from '../components/landing/Header';
 import { Footer } from '../components/landing/Footer';
 import { Link } from 'react-router-dom';
-import { ExternalLink, Github, Linkedin, Mail, Globe, Award, Rocket, FileText, Code2, GraduationCap, Search, Flame, Star } from 'lucide-react';
+import { ExternalLink, Github, Linkedin, Mail, Globe, Award, Rocket, FileText, Code2, GraduationCap, Search, Flame, Star, Sparkles, X, Loader2 } from 'lucide-react';
 import { certificates, badges } from '../data/careers';
 import { certificationsData } from '../data/certificationsData';
+import { useUserContext } from '../contexts/UserContext';
 
 export function PortfolioBuilderPage() {
   const [selectedTheme, setSelectedTheme] = useState<'minimal' | 'obsidian' | 'console'>('minimal');
@@ -427,6 +428,7 @@ export function PortfolioBuilderPage() {
   );
 }
 export function CertificatesPage() {
+  const { state } = useUserContext();
   const [activeCertTab, setActiveCertTab] = useState<'my_certs' | 'explore_certs'>('my_certs');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');

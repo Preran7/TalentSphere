@@ -1,5 +1,21 @@
 import { useState, useEffect, useCallback } from 'react';
 import { allRoles } from '../data/allRoles';
+import { supabase } from '../lib/supabase';
+
+const getUsersDatabase = (): any[] => {
+  try {
+    const db = localStorage.getItem('talentsphere_users_database');
+    return db ? JSON.parse(db) : [];
+  } catch (e) {
+    return [];
+  }
+};
+
+const saveUsersDatabase = (users: any[]) => {
+  try {
+    localStorage.setItem('talentsphere_users_database', JSON.stringify(users));
+  } catch (e) {}
+};
 
 interface Task {
   id: string;
@@ -14,8 +30,23 @@ interface WeeklyGoal {
   target: number;
 }
 
+interface CodingProfile {
+  profileUrl: string;
+  username: string;
+  stats: Record<string, any>;
+  lastUpdated?: string;
+  error?: string | null;
+}
+
 interface UserState {
+  uid: string;
   name: string;
+  email: string;
+  photo: string;
+  college: string;
+  branch: string;
+  graduationYear: string;
+  leaderboardScore: number;
   careerGoal: string;
   streak: number;
   xp: number;
@@ -48,6 +79,15 @@ interface UserState {
   dailyHours: number;
   onboardingPath: 'fresh' | 'existing' | null;
   gender?: 'male' | 'female' | 'other';
+  codingProfiles: {
+    leetcode: CodingProfile;
+    geeksforgeeks: CodingProfile;
+    interviewbit: CodingProfile;
+    hackerrank: CodingProfile;
+    codeforces: CodingProfile;
+    codechef: CodingProfile;
+    github: CodingProfile;
+  };
 }
 
 interface Notification {
@@ -80,7 +120,14 @@ interface UserSkill {
 const STORAGE_KEY = 'talentsphere_user_state';
 
 const defaultState: UserState = {
+  uid: '',
   name: '',
+  email: '',
+  photo: '',
+  college: '',
+  branch: '',
+  graduationYear: '',
+  leaderboardScore: 0,
   careerGoal: 'AI Engineer',
   streak: 0,
   xp: 0,
@@ -119,6 +166,15 @@ const defaultState: UserState = {
     { id: '5', icon: 'Code2', title: 'Code Ninja', desc: 'Solve 100 coding problems', xp: 1000, earned: false },
   ],
   skills: [],
+  codingProfiles: {
+    leetcode: { profileUrl: '', username: '', stats: {} },
+    geeksforgeeks: { profileUrl: '', username: '', stats: {} },
+    interviewbit: { profileUrl: '', username: '', stats: {} },
+    hackerrank: { profileUrl: '', username: '', stats: {} },
+    codeforces: { profileUrl: '', username: '', stats: {} },
+    codechef: { profileUrl: '', username: '', stats: {} },
+    github: { profileUrl: '', username: '', stats: {} },
+  },
 };
 
 const getInitialStateForGoal = (goalName: string) => {
@@ -177,6 +233,47 @@ export function useUser() {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
+
+  useEffect(() => {
+    const checkSession = () => {
+      const storedLocal = localStorage.getItem('ts_remember_session');
+      const storedSession = sessionStorage.getItem('ts_remember_session');
+      const sessionStr = storedLocal || storedSession;
+      
+      if (sessionStr) {
+        try {
+          const { email, role } = JSON.parse(sessionStr);
+          const db = getUsersDatabase();
+          const user = db.find(u => u.email.toLowerCase() === email.toLowerCase());
+          if (user) {
+            setState(prev => {
+              if (prev.isAuthenticated && prev.userEmail === email) return prev;
+              const initialGoalData = getInitialStateForGoal(role === 'student' ? 'AI Engineer' : '');
+              return {
+                ...prev,
+                uid: user.uid,
+                name: user.name,
+                email: user.email,
+                photo: user.photo || `https://api.dicebear.com/7.x/adventurer/svg?seed=${user.name}`,
+                college: user.college || '',
+                branch: user.branch || '',
+                graduationYear: user.graduationYear || '',
+                isAuthenticated: true,
+                role,
+                userEmail: email,
+                userName: user.name,
+                firstName: user.name.split(' ')[0] || '',
+                lastName: user.name.split(' ').slice(1).join(' ') || '',
+                isOnboarded: role === 'student' ? (user.college ? true : false) : true,
+                ...initialGoalData
+              };
+            });
+          }
+        } catch (e) {}
+      }
+    };
+    checkSession();
+  }, []);
 
   const completeTask = useCallback((taskId: string) => {
     setState(prev => {
@@ -589,50 +686,171 @@ export function useUser() {
     });
   }, []);
 
-  const loginUser = useCallback((email: string, role: 'student' | 'recruiter' | 'admin') => {
+  const loginUser = useCallback((email: string, role: 'student' | 'recruiter' | 'admin', password?: string, rememberMe: boolean = true) => {
+    const db = getUsersDatabase();
+    let user = db.find(u => u.email.toLowerCase() === email.toLowerCase());
+    
+    if (!user) {
+      const uid = 'usr_demo_' + role + '_' + Math.random().toString(36).substring(2, 6);
+      user = {
+        uid,
+        name: role === 'student' ? 'Rahul Kumar' : role === 'recruiter' ? 'Recruiter HR' : 'Admin User',
+        email,
+        photo: `https://api.dicebear.com/7.x/adventurer/svg?seed=${role}`,
+        college: role === 'student' ? 'IIT Bangalore' : '',
+        branch: role === 'student' ? 'Computer Science' : '',
+        graduationYear: role === 'student' ? '2027' : '',
+        role,
+        password: 'password123'
+      };
+      db.push(user);
+      saveUsersDatabase(db);
+    } else {
+      if (password && user.password !== password) {
+        throw new Error('Invalid password');
+      }
+    }
+
+    const initialGoalData = getInitialStateForGoal(role === 'student' ? 'AI Engineer' : '');
+
     setState(prev => ({
       ...prev,
+      uid: user.uid,
+      name: user.name,
+      email: user.email,
+      photo: user.photo || `https://api.dicebear.com/7.x/adventurer/svg?seed=${user.name}`,
+      college: user.college || '',
+      branch: user.branch || '',
+      graduationYear: user.graduationYear || '',
       isAuthenticated: true,
       role,
       userEmail: email,
-      name: role === 'student' ? 'Rahul' : role === 'recruiter' ? 'Recruiter HR' : 'Admin User',
-      userName: role === 'student' ? 'Rahul' : role === 'recruiter' ? 'Recruiter HR' : 'Admin User',
+      userName: user.name,
+      firstName: user.name.split(' ')[0] || '',
+      lastName: user.name.split(' ').slice(1).join(' ') || '',
+      isOnboarded: role === 'student' ? (user.college ? true : false) : true,
+      ...initialGoalData
     }));
+
+    if (rememberMe) {
+      localStorage.setItem('ts_remember_session', JSON.stringify({ email, role }));
+    } else {
+      sessionStorage.setItem('ts_remember_session', JSON.stringify({ email, role }));
+    }
   }, []);
 
-  const signupUser = useCallback((email: string, firstName: string, lastName: string, authMethod: string, role: 'student' | 'recruiter' | 'admin') => {
+  const signupUser = useCallback((email: string, firstName: string, lastName: string, authMethod: string, role: 'student' | 'recruiter' | 'admin', password?: string) => {
+    const uid = 'usr_' + Math.random().toString(36).substring(2, 11) + Date.now().toString(36);
+    const fullName = `${firstName} ${lastName}`.trim();
+    const newUser = {
+      uid,
+      name: fullName,
+      email,
+      photo: `https://api.dicebear.com/7.x/adventurer/svg?seed=${firstName}`,
+      college: '',
+      branch: '',
+      graduationYear: '',
+      role,
+      password: password || 'password123',
+      createdAt: new Date().toISOString()
+    };
+    
+    const db = getUsersDatabase();
+    if (db.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+      throw new Error('Email already registered');
+    }
+    db.push(newUser);
+    saveUsersDatabase(db);
+
+    const initialGoalData = getInitialStateForGoal('AI Engineer');
+
     setState(prev => ({
       ...prev,
+      uid,
+      name: fullName,
+      email,
+      photo: newUser.photo,
+      college: '',
+      branch: '',
+      graduationYear: '',
       isAuthenticated: true,
       role,
       userEmail: email,
-      name: `${firstName} ${lastName}`.trim(),
-      userName: `${firstName} ${lastName}`.trim(),
+      userName: fullName,
       firstName,
       lastName,
       authMethod,
       isOnboarded: role === 'student' ? false : true,
+      ...initialGoalData
     }));
+
+    return newUser;
   }, []);
 
   const logoutUser = useCallback(() => {
+    localStorage.removeItem('ts_remember_session');
+    sessionStorage.removeItem('ts_remember_session');
     setState(prev => ({
-      ...prev,
+      ...defaultState,
       isAuthenticated: false,
       userEmail: '',
     }));
   }, []);
 
+  const updateUserProfile = useCallback((details: { name?: string, college?: string, branch?: string, graduationYear?: string, photo?: string }) => {
+    setState(prev => {
+      const updated = {
+        ...prev,
+        ...details,
+        name: details.name || prev.name,
+        userName: details.name || prev.userName,
+        isOnboarded: true
+      };
+
+      const db = getUsersDatabase();
+      const userIdx = db.findIndex(u => u.email.toLowerCase() === prev.userEmail.toLowerCase());
+      if (userIdx !== -1) {
+        db[userIdx] = {
+          ...db[userIdx],
+          ...details,
+          name: details.name || db[userIdx].name
+        };
+        saveUsersDatabase(db);
+      }
+
+      try {
+        if (prev.isAuthenticated && prev.userEmail) {
+          supabase.from('profiles')
+            .update({
+              first_name: (details.name || prev.name).split(' ')[0] || '',
+              last_name: (details.name || prev.name).split(' ').slice(1).join(' ') || '',
+              education_level: details.college || prev.college,
+            })
+            .eq('email', prev.userEmail)
+            .then(({ error }) => {
+              if (error) console.warn("Supabase profiles update failed:", error);
+            });
+        }
+      } catch (e) {}
+
+      return updated;
+    });
+  }, []);
+
   const resetStateToRole = useCallback((role: 'student' | 'recruiter' | 'admin') => {
     localStorage.removeItem('talentsphere_interview_results');
     localStorage.removeItem('talentsphere_applications');
+    localStorage.removeItem('ts_remember_session');
+    sessionStorage.removeItem('ts_remember_session');
     const initialGoalData = getInitialStateForGoal('AI Engineer');
+    const uid = 'usr_demo_' + role + '_' + Math.random().toString(36).substring(2, 6);
     setState({
       ...defaultState,
+      uid,
       isAuthenticated: true,
       role,
-      name: role === 'student' ? 'Rahul' : role === 'recruiter' ? 'Recruiter HR' : 'Admin User',
-      userName: role === 'student' ? 'Rahul' : role === 'recruiter' ? 'Recruiter HR' : 'Admin User',
+      name: role === 'student' ? 'Rahul Kumar' : role === 'recruiter' ? 'Recruiter HR' : 'Admin User',
+      userName: role === 'student' ? 'Rahul Kumar' : role === 'recruiter' ? 'Recruiter HR' : 'Admin User',
       isOnboarded: role === 'student' ? false : true,
       ...initialGoalData
     });
@@ -643,6 +861,126 @@ export function useUser() {
       ...prev,
       role,
     }));
+  }, []);
+
+  const updateCodingProfile = useCallback((platform: string, profileUrl: string, username: string, stats: any, error: string | null = null) => {
+    setState(prev => {
+      const updatedProfiles = {
+        ...prev.codingProfiles,
+        [platform]: {
+          profileUrl,
+          username,
+          stats,
+          lastUpdated: new Date().toISOString(),
+          error
+        }
+      };
+
+      // Scoring formulas:
+      const getPointsForPlatform = (plat: string, s: any) => {
+        if (!s) return 0;
+        switch (plat) {
+          case 'leetcode':
+            return Math.round((s.solved || 0) * 10 + Math.pow(Math.max(0, (s.contestRating || 0) - 1300), 2) / 10 + (s.contests || 0) * 50);
+          case 'codeforces':
+            return Math.round((s.solved || 0) * 2 + Math.pow(Math.max(0, (s.rating || 0) - 800), 2) / 10 + (s.contests || 0) * 50);
+          case 'codechef':
+            return Math.round((s.solved || 0) * 2 + Math.pow(Math.max(0, (s.rating || 0) - 1200), 2) / 10 + (s.contests || 0) * 50);
+          case 'hackerrank':
+            return Math.round(s.score || 0);
+          case 'geeksforgeeks':
+            return Math.round((s.originalScore || 0) * 10 + (s.problemsSolved || 0) * 5);
+          case 'interviewbit':
+            return Math.round((s.score || 0) / 5);
+          case 'github':
+            return Math.round((s.publicRepos || 0) * 15 + (s.contributions || 0) * 5);
+          default:
+            return 0;
+        }
+      };
+
+      const getSolvedForPlatform = (plat: string, s: any) => {
+        if (!s) return 0;
+        if (plat === 'github') return 0;
+        if (plat === 'leetcode') return s.solved || 0;
+        if (plat === 'interviewbit') return s.problemsSolved || 0;
+        if (plat === 'geeksforgeeks') return s.problemsSolved || 0;
+        if (plat === 'hackerrank') return s.problemsSolved || 0;
+        return s.solved || 0;
+      };
+
+      let overallScore = 0;
+      let totalSolved = 0;
+      const allPlats = ['leetcode', 'geeksforgeeks', 'interviewbit', 'hackerrank', 'codeforces', 'codechef', 'github'];
+      allPlats.forEach(p => {
+        const pStats = updatedProfiles[p]?.stats;
+        overallScore += getPointsForPlatform(p, pStats);
+        totalSolved += getSolvedForPlatform(p, pStats);
+      });
+
+      // Synchronize in user db
+      const db = getUsersDatabase();
+      const userIdx = db.findIndex(u => u.email.toLowerCase() === prev.userEmail.toLowerCase());
+      if (userIdx !== -1) {
+        db[userIdx] = {
+          ...db[userIdx],
+          codingProfiles: updatedProfiles,
+          leaderboardScore: overallScore,
+          problemsSolved: totalSolved,
+          lastUpdated: new Date().toISOString()
+        };
+        saveUsersDatabase(db);
+      }
+
+      try {
+        if (prev.isAuthenticated && prev.userEmail) {
+          // Sync profiles table
+          supabase.from('profiles')
+            .update({
+              xp: overallScore,
+              current_level: Math.floor(overallScore / 200) + 1
+            })
+            .eq('email', prev.userEmail)
+            .then(({ error: dbErr }) => {
+              if (dbErr) console.warn("Supabase update failed:", dbErr);
+            });
+
+          // Upsert coding_profiles table
+          if (prev.uid) {
+            const platScore = getPointsForPlatform(platform, stats);
+            const solved = getSolvedForPlatform(platform, stats);
+            const rating = stats.rating || stats.contestRating || stats.score || 0;
+            const contests = stats.contests || 0;
+
+            supabase.from('coding_profiles')
+              .upsert({
+                user_id: prev.uid,
+                platform: platform,
+                username: username,
+                solved_problems: solved,
+                rating: rating,
+                contests_count: contests,
+                platform_score: platScore,
+                synced_at: new Date().toISOString()
+              }, { onConflict: 'user_id,platform' })
+              .then(({ error: cpErr }) => {
+                if (cpErr) console.warn("Supabase coding_profiles upsert failed:", cpErr);
+              });
+          }
+        }
+      } catch (e) {
+        console.warn("Supabase connection offline:", e);
+      }
+
+      return {
+        ...prev,
+        codingProfiles: updatedProfiles,
+        leaderboardScore: overallScore,
+        problemsSolved: totalSolved,
+        xp: Math.max(prev.xp, overallScore),
+        level: Math.max(prev.level, Math.floor(overallScore / 200) + 1)
+      };
+    });
   }, []);
 
   return {
@@ -666,6 +1004,8 @@ export function useUser() {
     updateUserRole,
     toggleDsaProblem,
     completeOnboarding,
+    updateCodingProfile,
+    updateUserProfile,
   };
 }
 

@@ -61,6 +61,12 @@ interface InterviewResult {
   eyeContact: number;
 }
 
+const formatTime = (seconds: number) => {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+};
+
 export function MockInterview() {
   const { state, showToast, completeInterview } = useUserContext();
   const [activeTab, setActiveTab] = useState<'setup' | 'p2p' | 'bank'>('setup');

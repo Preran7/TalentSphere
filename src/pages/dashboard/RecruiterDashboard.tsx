@@ -5,7 +5,7 @@ import { supabase } from '../../lib/supabase';
 import {
   Briefcase, Users, FileText, Video, Search, Filter, ChevronRight,
   TrendingUp, Star, Award, LogOut, CheckCircle, XCircle, Plus, Mail,
-  Phone, Globe, Building2, MapPin, DollarSign, Brain, Trophy, X, FileCheck, Check
+  Phone, Globe, Building2, MapPin, DollarSign, Brain, Trophy, X, FileCheck, Check, Code2
 } from 'lucide-react';
 
 interface Candidate {
@@ -22,6 +22,7 @@ interface Candidate {
   phone: string;
   portfolio: string;
   status?: string;
+  codingProfiles?: any;
 }
 
 const mockCandidates: Candidate[] = [
@@ -42,31 +43,61 @@ export function RecruiterDashboard() {
   useEffect(() => {
     const fetchSupabaseCandidates = async () => {
       try {
+        const localUserJson = localStorage.getItem('talentsphere_user_state');
+        const localUserState = localUserJson ? JSON.parse(localUserJson) : null;
+        const localEmail = localUserState?.email || '';
+        const localProfiles = localUserState?.codingProfiles || null;
+
         const { data: profiles, error } = await supabase
           .from('profiles')
+          .select('*')
           .eq('role', 'student');
           
         if (profiles && profiles.length > 0) {
-          const dbCandidates: Candidate[] = profiles.map((p, idx) => ({
-            id: p.id, // String UUID
-            name: `${p.first_name || 'Anonymous'} ${p.last_name || ''}`.trim(),
-            avatar: p.first_name ? p.first_name.charAt(0).toUpperCase() : 'U',
-            role: p.career_goal || 'Full Stack Developer',
-            readinessScore: p.xp > 1000 ? 92 : p.xp > 500 ? 84 : 72,
-            skills: ['React', 'Node.js', 'Python', 'SQL', 'TypeScript'],
-            xp: p.xp || 0,
-            level: p.current_level || 1,
-            projects: 3,
-            email: p.email,
-            phone: '+91 99999 99999',
-            portfolio: 'portfolio.me/' + (p.first_name ? p.first_name.toLowerCase() : 'user'),
-            status: 'Applied'
-          }));
+          const dbCandidates: Candidate[] = (profiles as any[]).map((p: any) => {
+            const isLocal = p.email === localEmail;
+            return {
+              id: p.id,
+              name: `${p.first_name || 'Anonymous'} ${p.last_name || ''}`.trim(),
+              avatar: p.first_name ? p.first_name.charAt(0).toUpperCase() : 'U',
+              role: p.career_goal || 'Full Stack Developer',
+              readinessScore: p.xp > 1000 ? 92 : p.xp > 500 ? 84 : 72,
+              skills: ['React', 'Node.js', 'Python', 'SQL', 'TypeScript'],
+              xp: p.xp || 0,
+              level: p.current_level || 1,
+              projects: 3,
+              email: p.email,
+              phone: '+91 99999 99999',
+              portfolio: 'portfolio.me/' + (p.first_name ? p.first_name.toLowerCase() : 'user'),
+              status: 'Applied',
+              codingProfiles: isLocal ? localProfiles : (p.coding_profiles_data || null)
+            };
+          });
           
-          // Merge with mock candidates
           setCandidates(prev => {
-            const filteredMock = mockCandidates.filter(mc => !dbCandidates.some(db => db.email === mc.email));
-            return [...dbCandidates, ...filteredMock];
+            const filteredMock = mockCandidates.map(mc => {
+              if (mc.email === localEmail) {
+                return { ...mc, codingProfiles: localProfiles };
+              }
+              return mc;
+            });
+            const filteredDb = dbCandidates.filter(db => db.email !== localEmail);
+            const activeDbCandidate = dbCandidates.find(db => db.email === localEmail);
+            
+            const list = [...filteredDb, ...filteredMock];
+            if (activeDbCandidate) {
+              return [activeDbCandidate, ...list.filter(item => item.email !== localEmail)];
+            }
+            return list;
+          });
+        } else {
+          setCandidates(prev => {
+            return mockCandidates.map(mc => {
+              if (mc.email === localEmail) {
+                return { ...mc, codingProfiles: localProfiles };
+              }
+              return mc;
+            });
           });
         }
       } catch (err) {
@@ -745,6 +776,74 @@ export function RecruiterDashboard() {
                   <span className="text-lg font-bold text-zinc-900 mt-1">{selectedCandidate.projects} Projects</span>
                 </div>
               </div>
+
+              {selectedCandidate.codingProfiles && Object.keys(selectedCandidate.codingProfiles).some(k => selectedCandidate.codingProfiles[k]?.username) && (
+                <div>
+                  <h4 className="text-sm font-bold text-zinc-900 mb-3 flex items-center gap-1.5">
+                    <Code2 className="w-4 h-4 text-zinc-700 animate-pulse" /> Live Coding Profiles
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {Object.keys(selectedCandidate.codingProfiles).map((platformKey) => {
+                      const p = selectedCandidate.codingProfiles[platformKey];
+                      if (!p || !p.username) return null;
+
+                      let platformName = platformKey.toUpperCase();
+                      let color = 'bg-zinc-500';
+                      let summaryText = '';
+
+                      if (platformKey === 'leetcode') {
+                        platformName = 'LeetCode';
+                        color = 'bg-amber-500';
+                        summaryText = `${p.stats?.solved || 0} Solved · ${p.stats?.contestRating || 0} Rating`;
+                      } else if (platformKey === 'codeforces') {
+                        platformName = 'Codeforces';
+                        color = 'bg-red-500';
+                        summaryText = `Rating: ${p.stats?.rating || 0} · ${p.stats?.solved || 0} Solved`;
+                      } else if (platformKey === 'codechef') {
+                        platformName = 'CodeChef';
+                        color = 'bg-yellow-600';
+                        summaryText = `${p.stats?.stars || '1★'} Stars · ${p.stats?.rating || 0} Rating`;
+                      } else if (platformKey === 'hackerrank') {
+                        platformName = 'HackerRank';
+                        color = 'bg-green-500';
+                        summaryText = `Score: ${p.stats?.score || 0} · ${p.stats?.problemsSolved || 0} Solved`;
+                      } else if (platformKey === 'geeksforgeeks') {
+                        platformName = 'GeeksforGeeks';
+                        color = 'bg-green-700';
+                        summaryText = `Score: ${p.stats?.originalScore || 0} · ${p.stats?.problemsSolved || 0} Solved`;
+                      } else if (platformKey === 'interviewbit') {
+                        platformName = 'InterviewBit';
+                        color = 'bg-blue-600';
+                        summaryText = `Score: ${p.stats?.score || 0} · ${p.stats?.problemsSolved || 0} Solved`;
+                      } else if (platformKey === 'github') {
+                        platformName = 'GitHub';
+                        color = 'bg-zinc-700';
+                        summaryText = `${p.stats?.publicRepos || 0} Repos · ${p.stats?.contributions || 0} Contribs`;
+                      }
+
+                      return (
+                        <div key={platformKey} className="p-3 bg-zinc-50 rounded-xl border border-zinc-150 flex items-center justify-between">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className={`w-2 h-2 rounded-full ${color}`} />
+                              <span className="text-xs font-black text-zinc-800">{platformName}</span>
+                            </div>
+                            <span className="text-[10px] text-zinc-500 font-semibold block mt-0.5">{summaryText}</span>
+                          </div>
+                          <a
+                            href={p.profileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[10px] font-bold text-indigo-650 hover:text-indigo-800 underline flex items-center gap-0.5"
+                          >
+                            Profile <ChevronRight className="w-3 h-3" />
+                          </a>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               <div>
                 <h4 className="text-sm font-bold text-zinc-900 mb-2">Contact Details</h4>

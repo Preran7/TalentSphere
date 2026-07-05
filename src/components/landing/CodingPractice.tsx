@@ -117,21 +117,28 @@ export function CodingPractice() {
               </div>
 
               {/* Code Panel */}
-              <div className="font-mono text-xs leading-relaxed text-zinc-350 overflow-x-auto select-none bg-zinc-950/40 p-3 rounded-xl border border-zinc-850">
+              <div className="font-mono text-xs leading-relaxed text-zinc-350 overflow-x-auto select-none bg-zinc-950/40 p-4 rounded-xl border border-zinc-850 min-h-[290px]">
                 <pre>
                   <code>
 <span className="text-blue-400">def</span> <span className="text-emerald-400">two_sum</span>(nums, target):
     seen = &#123;&#125;
-    <span className="text-blue-400">for</span> i, num <span className="text-blue-400">in</span> <span className="text-emerald-400">enumerate</span>(nums):
-        <span className="text-blue-400">if</span> target - num <span className="text-blue-400 font-bold">in</span> seen:
-            <span className="text-blue-400">return</span> [seen[target - num], i]
-        seen[num] = i
+
+    <span className="text-blue-400">for</span> index, num <span className="text-blue-400">in</span> <span className="text-emerald-400">enumerate</span>(nums):
+        difference = target - num
+
+        <span className="text-blue-400">if</span> difference <span className="text-blue-400 font-bold">in</span> seen:
+            <span className="text-blue-400">return</span> [seen[difference], index]
+
+        seen[num] = index
+
     <span className="text-blue-400">return</span> []
 
-<span className="text-zinc-500"># Live bound test assertion values:</span>
-nums = <span className="text-amber-400">{JSON.stringify(selectedCase.nums)}</span>
-target = <span className="text-amber-400">{selectedCase.target}</span>
-<span className="text-emerald-400">print</span>(two_sum(nums, target))
+
+nums = [2, 7, 11, 15]
+target = 9
+
+answer = two_sum(nums, target)
+<span className="text-emerald-400">print</span>(answer)
                   </code>
                 </pre>
               </div>

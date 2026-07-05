@@ -43,30 +43,6 @@ export function Hero() {
             </Link>
           </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-8 max-w-2xl mx-auto animate-slide-up" style={{ animationDelay: '400ms' }}>
-            <div className="text-center hover-lift cursor-default">
-              <div className="flex items-center justify-center gap-1 text-2xl sm:text-3xl font-bold text-zinc-900 font-display">
-                <Users className="w-6 h-6 text-indigo-600" />
-                50K+
-              </div>
-              <p className="text-xs text-zinc-500 font-bold uppercase mt-1">Active Students</p>
-            </div>
-            <div className="text-center hover-lift cursor-default">
-              <div className="flex items-center justify-center gap-1 text-2xl sm:text-3xl font-bold text-zinc-900 font-display">
-                <TrendingUp className="w-6 h-6 text-indigo-600" />
-                1,000+
-              </div>
-              <p className="text-xs text-zinc-500 font-bold uppercase mt-1">Verified Placements</p>
-            </div>
-            <div className="text-center hover-lift cursor-default">
-              <div className="flex items-center justify-center gap-1 text-2xl sm:text-3xl font-bold text-zinc-900 font-display">
-                <Zap className="w-6 h-6 text-indigo-600" />
-                200+
-              </div>
-              <p className="text-xs text-zinc-500 font-bold uppercase mt-1">Partner Companies</p>
-            </div>
-          </div>
         </div>
 
         {/* Hero Image/Dashboard Preview */}

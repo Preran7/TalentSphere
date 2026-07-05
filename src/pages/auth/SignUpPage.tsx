@@ -18,13 +18,17 @@ export function SignUpPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    setIsLoading(false);
-
-    // Create user and auto-login as student, setting onboarded flag to false
-    signupUser(email, firstName, lastName, authMethod, 'student');
-    showToast('Authentication successful! Welcome to the Onboarding Wizard.', 0, 'success');
-    navigate('/onboarding');
+    try {
+      await new Promise(resolve => setTimeout(resolve, 800));
+      // Create user and auto-login as student, setting onboarded flag to false
+      signupUser(email, firstName, lastName, authMethod, 'student', password);
+      showToast('Authentication successful! Welcome to the Onboarding Wizard.', 0, 'success');
+      navigate('/onboarding');
+    } catch (err: any) {
+      showToast(err.message || 'Registration failed!', 0, 'error');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

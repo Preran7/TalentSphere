@@ -12,7 +12,6 @@ import { AIMockInterviews } from '../components/landing/AIMockInterviews';
 import { ResumeIntelligence } from '../components/landing/ResumeIntelligence';
 import { CareerReadiness } from '../components/landing/CareerReadiness';
 import { RecruiterPortal } from '../components/landing/RecruiterPortal';
-import { SuccessStories } from '../components/landing/SuccessStories';
 import { PricingPreview } from '../components/landing/PricingPreview';
 import { FAQs } from '../components/landing/FAQs';
 import { Newsletter } from '../components/landing/Newsletter';
@@ -36,7 +35,6 @@ export function LandingPage() {
         <ResumeIntelligence />
         <CareerReadiness />
         <RecruiterPortal />
-        <SuccessStories />
         <PricingPreview />
         <FAQs />
         <Newsletter />

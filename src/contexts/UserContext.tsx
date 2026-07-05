@@ -26,6 +26,8 @@ interface UserContextType {
   resetStateToRole: (role: 'student' | 'recruiter' | 'admin') => void;
   toggleDsaProblem: (slug: string, difficulty: 'easy' | 'medium' | 'hard') => void;
   completeOnboarding: (careerGoal: string, onboardingPath: 'fresh' | 'existing', studyMonths: number, dailyHours: number, gender: 'male' | 'female' | 'other') => void;
+  updateCodingProfile: (platform: string, profileUrl: string, username: string, stats: any, error?: string | null) => void;
+  updateUserProfile: (details: { name?: string; college?: string; branch?: string; graduationYear?: string; photo?: string }) => void;
 }
 
 interface Application {
@@ -171,6 +173,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     resetStateToRole: userHook.resetStateToRole,
     toggleDsaProblem: userHook.toggleDsaProblem,
     completeOnboarding: userHook.completeOnboarding,
+    updateCodingProfile: userHook.updateCodingProfile,
+    updateUserProfile: userHook.updateUserProfile,
   };
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>;

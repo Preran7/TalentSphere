@@ -12,6 +12,7 @@ export function LoginPage() {
   const [email, setEmail] = useState('student@talentsphere.io');
   const [password, setPassword] = useState('password123');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleRoleChange = (role: 'student' | 'recruiter' | 'admin') => {
@@ -23,15 +24,32 @@ export function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    setIsLoading(false);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 800));
+      loginUser(email, selectedRole, password, rememberMe);
+      showToast(`Logged in successfully as ${selectedRole.toUpperCase()}!`, 0, 'success');
+      if (selectedRole === 'student') navigate('/dashboard');
+      else if (selectedRole === 'recruiter') navigate('/recruiter');
+      else if (selectedRole === 'admin') navigate('/admin');
+    } catch (err: any) {
+      showToast(err.message || 'Login failed!', 0, 'error');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-    loginUser(email, selectedRole);
-    showToast(`Logged in successfully as ${selectedRole.toUpperCase()}!`, 0, 'success');
-
-    if (selectedRole === 'student') navigate('/dashboard');
-    else if (selectedRole === 'recruiter') navigate('/recruiter');
-    else if (selectedRole === 'admin') navigate('/admin');
+  const handleGoogleSignIn = async () => {
+    setIsLoading(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      loginUser('student-google@talentsphere.io', 'student', undefined, rememberMe);
+      showToast('Signed in successfully with Google!', 0, 'success');
+      navigate('/onboarding');
+    } catch (err: any) {
+      showToast(err.message || 'Google Sign In failed!', 0, 'error');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -149,12 +167,14 @@ export function LoginPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
+             <div className="flex items-center justify-between">
               <div className="flex items-center">
                 <input
                   id="remember-me"
                   name="remember-me"
                   type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
                   className="h-4 w-4 bg-white border-zinc-300 rounded text-zinc-900 focus:ring-zinc-900"
                 />
                 <label htmlFor="remember-me" className="ml-2 block text-sm text-zinc-550 select-none font-medium">
@@ -169,13 +189,33 @@ export function LoginPage() {
               </div>
             </div>
 
-            <div>
+            <div className="space-y-3">
               <button
                 type="submit"
                 disabled={isLoading}
                 className="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-bold text-white bg-zinc-900 hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-zinc-900 disabled:opacity-50 transition-all font-sans"
               >
                 {isLoading ? 'Signing in...' : 'Sign In'}
+              </button>
+
+              <div className="relative flex items-center justify-center my-3">
+                <span className="absolute inset-x-0 h-px bg-zinc-200"></span>
+                <span className="relative bg-white px-3 text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Or continue with</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={isLoading}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 border border-zinc-200 rounded-xl shadow-sm text-xs font-bold text-zinc-700 bg-white hover:bg-zinc-50 focus:outline-none transition-all font-sans"
+              >
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                  <path fill="#EA4335" d="M12 5.04c1.62 0 3.08.56 4.22 1.66l3.15-3.15C17.45 1.76 14.93 1 12 1 7.37 1 3.41 3.66 1.48 7.55l3.86 3C6.25 7.63 8.9 5.04 12 5.04z" />
+                  <path fill="#4285F4" d="M23.49 12.27c0-.81-.07-1.59-.2-2.35H12v4.51h6.44c-.28 1.44-1.09 2.67-2.32 3.5l3.6 2.79c2.1-1.93 3.77-4.78 3.77-8.45z" />
+                  <path fill="#FBBC05" d="M5.34 14.55c-.24-.72-.38-1.49-.38-2.3c0-.81.14-1.58.38-2.3L1.48 6.95C.54 8.87 0 11.02 0 13.25s.54 4.38 1.48 6.3l3.86-3z" />
+                  <path fill="#34A853" d="M12 23c3.24 0 5.97-1.07 7.96-2.91l-3.6-2.79c-.99.66-2.27 1.06-4.36 1.06-3.1 0-5.75-2.59-6.66-5.51L1.48 15.8C3.41 19.69 7.37 23 12 23z" />
+                </svg>
+                Google Sign In
               </button>
             </div>
           </form>

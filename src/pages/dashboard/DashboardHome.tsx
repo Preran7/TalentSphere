@@ -151,12 +151,34 @@ export function DashboardHome() {
             <div className="w-9 h-9 bg-amber-50 rounded-xl flex items-center justify-center border border-amber-100/50">
               <Trophy className="w-4 h-4 text-amber-650" />
             </div>
-            <span className="text-xs text-zinc-400">#{Math.max(1, 200 - Math.floor(state.xp / 100))}</span>
+            <span className="text-xs text-zinc-400">
+              #{(() => {
+                try {
+                  const storedDb = localStorage.getItem('talentsphere_users_database');
+                  const currentEmail = state.userEmail?.toLowerCase();
+                  const list = storedDb ? JSON.parse(storedDb).filter((u: any) => u.role === 'student') : [];
+                  if (currentEmail && !list.some((u: any) => u.email?.toLowerCase() === currentEmail)) {
+                    list.push({ email: currentEmail, leaderboardScore: state.leaderboardScore });
+                  }
+                  mockStudentsList.forEach(mock => {
+                    const mockEmail = `${mock.name.replace(/\s+/g, '').toLowerCase()}@talentsphere.io`;
+                    if (!list.some((u: any) => u.email?.toLowerCase() === mockEmail)) {
+                      list.push({ email: mockEmail, leaderboardScore: mock.leetcode + mock.codeforces + mock.codechef + mock.hackerrank + mock.interviewbit + mock.geeksforgeeks + mock.github });
+                    }
+                  });
+                  const sorted = list.sort((a: any, b: any) => (b.leaderboardScore || 0) - (a.leaderboardScore || 0));
+                  const idx = sorted.findIndex((u: any) => u.email?.toLowerCase() === currentEmail);
+                  return idx !== -1 ? idx + 1 : 4;
+                } catch {
+                  return 4;
+                }
+              })()}
+            </span>
           </div>
-          <div className="text-2xl font-semibold text-zinc-900">{state.xp.toLocaleString()}</div>
-          <p className="text-sm text-zinc-500 mt-1">XP Points</p>
+          <div className="text-2xl font-semibold text-zinc-900">{(state.leaderboardScore || 0).toLocaleString()}</div>
+          <p className="text-sm text-zinc-500 mt-1">Overall Platform Score</p>
           <div className="mt-3 h-1.5 bg-zinc-100 rounded-full overflow-hidden">
-            <div className="h-full bg-amber-600 rounded-full transition-all duration-500" style={{ width: `${(state.xp % 1000) / 10}%` }} />
+            <div className="h-full bg-amber-600 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, ((state.leaderboardScore || 0) % 1000) / 10)}%` }} />
           </div>
         </div>
       </div>

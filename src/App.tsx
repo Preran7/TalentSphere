@@ -43,6 +43,7 @@ import { RecruiterDashboard } from './pages/dashboard/RecruiterDashboard';
 import { AdminDashboard } from './pages/dashboard/AdminDashboard';
 
 import { OnboardingWizard } from './pages/auth/OnboardingWizard';
+import { AuthCompleteModal } from './components/auth/AuthCompleteModal';
 
 // Route Protection Wrapper
 function ProtectedRoute({ children, allowedRole }: { children: React.ReactNode; allowedRole: 'student' | 'recruiter' | 'admin' }) {
@@ -109,6 +110,7 @@ function AdminWrapper() {
 function App() {
   return (
     <UserProvider>
+      <AuthCompleteModal />
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<LandingPage />} />
